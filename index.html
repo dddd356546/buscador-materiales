@@ -1,41 +1,104 @@
-<script>
-let items = [];
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Buscador de materiales</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
 
-fetch("materiales.csv")
-  .then(r => r.text())
-  .then(text => {
-    const rows = text.trim().split("\n").slice(1);
+<body>
 
-    items = rows.map(r => {
-      const cols = r.split(";");
-      const name = cols[0]?.trim();
-      const price = cols[1]?.replace(",", ".");
+  <h2>📋 Listado de materiales</h2>
 
-      return {
-        name: name,
-        price: "Q " + Number(price).toFixed(2)
-      };
+  <!-- 🔍 BUSCADOR -->
+  <input
+    type="text"
+    id="search"
+    placeholder="Buscar material..."
+  >
+
+  <!-- 📊 TABLA -->
+  <table>
+    <thead>
+      <tr>
+        <th>Material</th>
+        <th>Precio</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <!-- aquí se llena con JS -->
+    </tbody>
+  </table>
+
+  <!-- 🧠 SCRIPT -->
+  <script>
+    let items = [];
+
+    fetch("materiales.csv")
+      .then(r => r.text())
+      .then(text => {
+        const rows = text.trim().split("\n").slice(1);
+
+        items = rows.map(r => {
+          const cols = r.split(";");
+          const name = cols[0]?.trim();
+          const price = cols[1]?.replace(",", ".");
+
+          return {
+            name: name,
+            price: "Q " + Number(price).toFixed(2)
+          };
+        });
+
+        render("");
+      })
+      .catch(err => {
+        document.body.innerHTML = "<h3>Error cargando materiales.csv</h3>";
+        console.error(err);
+      });
+
+    function render(q){
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      items
+        .filter(i => i.name && i.name.toLowerCase().includes(q.toLowerCase()))
+        .forEach(i => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${i.name}</td>
+              <td>${i.price}</td>
+            </tr>`;
+        });
+    }
+
+    document.getElementById("search").addEventListener("input", e => {
+      render(e.target.value);
     });
+  </script>
 
-    render("");
-  });
-
-function render(q){
-  const tbody = document.getElementById("tbody");
-  tbody.innerHTML = "";
-
-  items
-    .filter(i => i.name && i.name.toLowerCase().includes(q.toLowerCase()))
-    .forEach(i => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${i.name}</td>
-          <td>${i.price}</td>
-        </tr>`;
-    });
-}
-
-document.getElementById("search").addEventListener("input", e => {
-  render(e.target.value);
-});
-</script>
+</body>
+</html>
